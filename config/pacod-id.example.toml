@@ -20,6 +20,10 @@ accounts_managed_by = ["gw.platform_admin"]
 # Sign-in with Google: the realm's own OAuth client, whose redirect URI is
 # <issuer>/federation/google/callback. Without this block, the button does not show.
 # google = { client_id = "1234-abc.apps.googleusercontent.com", secret_env = "PID_GOOGLE_SECRET_GATEWAY" }
+# The sender of this realm's mails, in place of PID_EMAIL_FROM_NAME and PID_EMAIL_FROM_ADDRESS.
+# Either may be set alone; the other stays the global one.
+# mail_from_name = "pacod-gw"
+# mail_from_address = "id@example.com"
 
 # The gateway console: a BFF that keeps a secret.
 [[client]]

@@ -116,6 +116,12 @@ pub struct Realm {
     /// realm's brand.
     #[serde(default)]
     pub google: Option<Upstream>,
+    /// The sender of the realm's mails, in place of PID_EMAIL_FROM_NAME and
+    /// PID_EMAIL_FROM_ADDRESS; either may be set without the other.
+    #[serde(default)]
+    pub mail_from_name: Option<String>,
+    #[serde(default)]
+    pub mail_from_address: Option<String>,
 }
 
 /// An OpenID provider people sign in with: Google, or a stand-in in tests and development.
@@ -361,6 +367,17 @@ impl Config {
                     absolute(s).map_err(|e| format!("realm {}: google.server_url {e}", r.name))?;
                 }
             }
+            // A line break in a header would let the value add headers of its own.
+            if let Some(n) = &r.mail_from_name
+                && (n.trim().is_empty() || n.chars().any(char::is_control))
+            {
+                return Err(format!("realm {}: mail_from_name must be a name on one line", r.name));
+            }
+            if let Some(a) = &r.mail_from_address
+                && (a.chars().any(char::is_control) || a.parse::<lettre::Address>().is_err())
+            {
+                return Err(format!("realm {}: mail_from_address {a:?} is not an email address", r.name));
+            }
             if out.realms.insert(r.name.clone(), r.clone()).is_some() {
                 return Err(format!("realm {} appears twice", r.name));
             }
@@ -515,6 +532,38 @@ audience = "pacod-gw"
         assert!(c.realm_for_host("127.0.0.1:13000").is_none());
         assert_eq!(c.clients["pacod-gw-core"].grants(), [Grant::ClientCredentials, Grant::TokenExchange].into());
         assert_eq!(c.clients["pacod-gw-console"].access_ttl_seconds, 300);
+    }
+
+    #[test]
+    fn a_realm_may_name_its_own_sender() {
+        let with = |lines: &str| SAMPLE.replace("self_signup = true", &format!("self_signup = true\n{lines}"));
+        let c = Config::from_toml(&with("mail_from_name = \"Базар\"\nmail_from_address = \"hello@bazaar.example\""))
+            .unwrap();
+        let b = &c.realms["bazaar"];
+        assert_eq!(b.mail_from_name.as_deref(), Some("Базар"));
+        assert_eq!(b.mail_from_address.as_deref(), Some("hello@bazaar.example"));
+        let g = &c.realms["gateway"];
+        assert!(g.mail_from_name.is_none() && g.mail_from_address.is_none(), "the global sender by default");
+        let name_only = Config::from_toml(&with("mail_from_name = \"Bazaar\"")).unwrap();
+        assert!(name_only.realms["bazaar"].mail_from_address.is_none());
+
+        // TOML's escapes: \n and \r reach the value as line breaks.
+        for (line, needle) in [
+            (r#"mail_from_name = """#, "mail_from_name must be a name on one line"),
+            (r#"mail_from_name = "   ""#, "mail_from_name must be a name on one line"),
+            (r#"mail_from_name = "Ba\nzaar""#, "mail_from_name must be a name on one line"),
+            (r#"mail_from_name = "Bazaar\r\nBcc: x@example.com""#, "mail_from_name must be a name on one line"),
+            (
+                r#"mail_from_address = "not an address""#,
+                r#"mail_from_address "not an address" is not an email address"#,
+            ),
+            (r#"mail_from_address = "Bazaar <hello@bazaar.example>""#, "is not an email address"),
+            (r#"mail_from_address = "hello@bazaar.example\r\nBcc: x@example.com""#, "is not an email address"),
+            (r#"mail_from_address = """#, "is not an email address"),
+        ] {
+            let err = Config::from_toml(&with(line)).unwrap_err().to_string();
+            assert!(err.contains("realm bazaar") && err.contains(needle), "{line}: {err}");
+        }
     }
 
     #[test]
