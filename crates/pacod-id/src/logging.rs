@@ -1,4 +1,4 @@
-//! The log, in the shared pacod convention (pacod-demo/docs/LOGGING.md): one event per line on
+//! The log, in the shared pacod convention (pacod-stack/docs/LOGGING.md): one event per line on
 //! standard output, as JSON or as text.
 //!
 //! - `PID_LOG`: a level (`debug`, `info`, `warn`, `error`; any case, `warning` is `warn`) or an
