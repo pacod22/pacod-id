@@ -184,7 +184,7 @@ fn key(name: &str) -> String {
 
 /// RFC 3339, UTC, milliseconds, `Z`.
 fn timestamp() -> String {
-    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+    crate::clock::Timestamp::now().to_rfc3339_millis()
 }
 
 /// A value for a text line: strings bare unless they hold a space, a quote, `=` or a line break
