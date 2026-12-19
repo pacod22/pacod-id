@@ -204,7 +204,7 @@ One `[[client]]` per application. There is no dynamic registration.
 | `redirect_uris` | `[]` | Exact URIs, no wildcards. Absolute `http` or `https`, without fragment. |
 | `post_logout_redirect_uris` | `[]` | Exact URIs a sign-out may return to. |
 | `backchannel_logout_uri` | none | Where pacod-id posts logout tokens (section 14). May be an internal address, such as `http://ui:3000/auth/backchannel-logout`. |
-| `initiate_login_uri` | none | Where the product starts a sign-in; the pages send people there after they accept an invitation. |
+| `initiate_login_uri` | none | Where the product starts a sign-in; the pages send people there after they accept an invitation: to the client of the invited role's product (the one whose `audience` is that of the product's service client), else to the realm's first client that has one. |
 | `audience` | none | Required for confidential and public clients: the product the access tokens are for (`aud`), for example `pacod-gw`. Required for service clients with `token_exchange`: the audience of the people's tokens it may exchange, its product's own (the gateway's core: `pacod-gw`); tokens for any other audience are refused. |
 | `product` | none | For service clients: the product it speaks for (its catalogue, its scopes, its feed), for example `gw`. A service client without one only exchanges tokens and introspects, for example a product's tester taking delegated grants: the internal API refuses it, and it may end only sessions it had a grant in. |
 | `grants` | by kind | Any of `authorization_code`, `refresh_token`, `client_credentials`, `token_exchange`. Service clients may not sign people in; other clients may not use the service grants. |
