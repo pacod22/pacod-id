@@ -216,7 +216,7 @@ pub struct Client {
     #[serde(default)]
     pub roles_claim: Option<RolesClaim>,
     /// Where the product starts a sign-in (OIDC client metadata): the hosted UI sends people
-    /// there after they accept an invitation.
+    /// there after they accept an invitation of this client's product (its `audience`).
     #[serde(default)]
     pub initiate_login_uri: Option<String>,
     /// For a native app: how long a sign-in lasts from its last use, and at most.
