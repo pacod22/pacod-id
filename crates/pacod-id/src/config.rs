@@ -67,7 +67,14 @@ pub struct Realm {
     pub name: String,
     /// The public URL, without a trailing slash: the `iss` of every token of the realm.
     pub issuer: String,
+    /// One of [`BRANDS`].
     pub brand: String,
+    /// The name and the monogram the pages and the mails show in place of the brand's own, for a
+    /// product that has no brand here; the look stays the brand's.
+    #[serde(default)]
+    pub brand_name: Option<String>,
+    #[serde(default)]
+    pub brand_monogram: Option<String>,
     #[serde(default = "default_locales")]
     pub locales: Vec<String>,
     #[serde(default = "en")]
@@ -342,6 +349,17 @@ impl Config {
             if !BRANDS.contains(&r.brand.as_str()) {
                 return Err(format!("realm {}: brand must be one of {BRANDS:?}", r.name));
             }
+            // The name ends the mails' subjects: a line break there would add headers of its own.
+            if let Some(n) = &r.brand_name
+                && (n.trim().is_empty() || n.chars().any(char::is_control))
+            {
+                return Err(format!("realm {}: brand_name must be a name on one line", r.name));
+            }
+            if let Some(m) = &r.brand_monogram
+                && (!(1..=3).contains(&m.chars().count()) || !m.chars().all(char::is_alphanumeric))
+            {
+                return Err(format!("realm {}: brand_monogram must be 1 to 3 letters or digits", r.name));
+            }
             for l in r.locales.iter().chain(&r.mail_locales).chain([&r.default_locale]) {
                 if !LOCALES.contains(&l.as_str()) {
                     return Err(format!("realm {}: unknown language {l:?} (known: {LOCALES:?})", r.name));
@@ -532,6 +550,29 @@ audience = "pacod-gw"
         assert!(c.realm_for_host("127.0.0.1:13000").is_none());
         assert_eq!(c.clients["pacod-gw-core"].grants(), [Grant::ClientCredentials, Grant::TokenExchange].into());
         assert_eq!(c.clients["pacod-gw-console"].access_ttl_seconds, 300);
+    }
+
+    #[test]
+    fn a_realm_may_have_a_name_and_a_monogram_of_its_own() {
+        let with = |lines: &str| SAMPLE.replace("self_signup = true", &format!("self_signup = true\n{lines}"));
+        let c = Config::from_toml(&with("brand_name = \"Книги & Co\"\nbrand_monogram = \"КН\"")).unwrap();
+        let b = &c.realms["bazaar"];
+        assert_eq!((b.brand.as_str(), b.brand_name.as_deref()), ("bazaar", Some("Книги & Co")));
+        assert_eq!(b.brand_monogram.as_deref(), Some("КН"));
+        let g = &c.realms["gateway"];
+        assert!(g.brand_name.is_none() && g.brand_monogram.is_none(), "the brand's own by default");
+
+        for (line, needle) in [
+            (r#"brand_name = """#, "brand_name must be a name on one line"),
+            (r#"brand_name = "  ""#, "brand_name must be a name on one line"),
+            (r#"brand_name = "Books\r\nBcc: x@example.com""#, "brand_name must be a name on one line"),
+            (r#"brand_monogram = """#, "brand_monogram must be 1 to 3 letters or digits"),
+            (r#"brand_monogram = "BOOK""#, "brand_monogram must be 1 to 3 letters or digits"),
+            (r#"brand_monogram = "B ""#, "brand_monogram must be 1 to 3 letters or digits"),
+        ] {
+            let err = Config::from_toml(&with(line)).unwrap_err().to_string();
+            assert!(err.contains("realm bazaar") && err.contains(needle), "{line}: {err}");
+        }
     }
 
     #[test]

@@ -144,7 +144,8 @@ static PALETTES: LazyLock<HashMap<String, Palette>> = LazyLock::new(|| {
     out
 });
 
-fn escape(s: &str) -> String {
+/// `s` as text, or as a quoted attribute's value, in HTML.
+pub(crate) fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -186,7 +187,8 @@ pub fn render(template: Template, realm: &Realm, params: &BTreeMap<String, Strin
     };
     let palette = &PALETTES[realm.brand.as_str()];
     let brand_key = format!("mail_brand_{}", realm.brand);
-    let brands: Vec<String> = locales.iter().map(|l| message(l, &brand_key)).collect();
+    let brands: Vec<String> =
+        locales.iter().map(|l| realm.brand_name.clone().unwrap_or_else(|| message(l, &brand_key))).collect();
     let mut brand_names = brands.clone();
     brand_names.dedup();
     let key = |part: &str| format!("mail_{}_{part}", template.name());
@@ -275,7 +277,7 @@ pub fn render(template: Template, realm: &Realm, params: &BTreeMap<String, Strin
         surface = palette.surface,
         border = palette.border,
         accent = palette.accent,
-        monogram = escape(&palette.monogram),
+        monogram = escape(realm.brand_monogram.as_deref().unwrap_or(&palette.monogram)),
     );
     Rendered { subject, text, html }
 }
@@ -517,6 +519,21 @@ mod tests {
         );
         assert!(m.subject.ends_with("— Базар · Bazaar"), "{}", m.subject);
         assert!(m.html.contains("#a2542a"), "Bazaar's deep ember");
+    }
+
+    #[test]
+    fn a_realms_own_name_and_monogram_take_the_brands_place() {
+        let mut r = realm("bazaar", &["bg", "en"]);
+        r.brand_name = Some("Books <& Co>".into());
+        r.brand_monogram = Some("BC".into());
+        let m = render(Template::VerifyEmail, &r, &params("https://id.example/verify-email?token=x"));
+        // One name for every language, once in the subject.
+        assert!(m.subject.ends_with("address — Books <& Co>"), "{}", m.subject);
+        assert!(m.html.contains("Books &lt;&amp; Co&gt;") && !m.html.contains("<& Co>"));
+        assert!(m.html.contains(">BC</span>") && m.html.contains("#a2542a"), "its mark in the brand's colours");
+        for (what, text) in [("text", &m.text), ("html", &m.html)] {
+            assert!(!text.contains("Bazaar") && !text.contains("Базар"), "the brand's name in the {what}");
+        }
     }
 
     #[test]

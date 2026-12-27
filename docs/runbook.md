@@ -163,6 +163,8 @@ One `[[realm]]` per issuer host.
 | `name` | required | Lowercase letters, digits, `-` and `_`, starting with a letter. |
 | `issuer` | required | The public URL people use, `https://host[:port]`, without path or trailing slash. It is the `iss` of every token of the realm. No two realms may share a host. `http` is accepted for development only (see below). |
 | `brand` | required | `gateway`, `cms`, `kb`, `shop` or `bazaar`: the pages' theme and the mails' layout. |
+| `brand_name` | the brand's | The name the pages and the mails show in place of the brand's, for a product without a brand here, for example `"Books"`: under the sign-in card, in the account pages' header, and in the mails' subject and text. The same in every language. Not empty, on one line. |
+| `brand_monogram` | the brand's | The letters in the mark, for example `"BK"`: 1 to 3 letters or digits. The colours and fonts stay the brand's. |
 | `locales` | `["en", "bg", "de", "ru"]` | Languages of the pages. Each must be one of those four. |
 | `default_locale` | `"en"` | Must be one of `locales`. |
 | `mail_locales` | `["bg", "en"]` | Every mail carries all of these, in this order. |
