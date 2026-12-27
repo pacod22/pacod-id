@@ -7,6 +7,9 @@
 name = "gateway"
 issuer = "https://id.example.com"
 brand = "gateway"                     # gateway | cms | kb | shop | bazaar
+# A product without a brand here keeps one's colours under its own name and letters.
+# brand_name = "Books"
+# brand_monogram = "BK"
 locales = ["en", "bg", "de", "ru"]
 default_locale = "en"
 mail_locales = ["bg", "en"]           # every mail carries these languages, in this order
