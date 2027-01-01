@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
   schedule:
     # Weekly, so that new advisories are noticed without a push.
