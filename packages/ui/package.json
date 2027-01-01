@@ -1,6 +1,6 @@
 {
 	"name": "@pacod/ui",
-	"version": "0.1.0",
+	"version": "0.6.0",
 	"description": "Design tokens, brand themes and the sign-in and account components of the products that use pacod-id.",
 	"license": "Apache-2.0",
 	"type": "module",

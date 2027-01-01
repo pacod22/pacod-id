@@ -567,7 +567,7 @@ Placeholders only:
 ```yaml
 image:
   registry: registry.example.com/platform
-  tag: "0.1.0@sha256:<digest>"
+  tag: "0.6.0@sha256:<digest>"
 config: |
   [[realm]]
   name = "gateway"
@@ -1099,8 +1099,7 @@ until those expire.
 
 ## 17. Upgrades
 
-Not exercised: pacod-id has not been released yet (version 0.1.0 is the development line,
-with one migration).
+Not exercised yet: 0.6.0 is the first release, so there is no older one to upgrade from.
 
 1. Read the release notes.
 2. Take a backup (section 16).

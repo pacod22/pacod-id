@@ -1523,7 +1523,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "pacod-id"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -1561,7 +1561,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-authz"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "pacod-id-authz",
  "serde",
@@ -1572,7 +1572,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-client"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "arc-swap",
  "base64 0.22.1",
@@ -1593,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-jose"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "ring",
@@ -1605,7 +1605,7 @@ dependencies = [
 
 [[package]]
 name = "pacod-id-mock-idp"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "axum",
