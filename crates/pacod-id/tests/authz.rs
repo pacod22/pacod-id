@@ -3,6 +3,7 @@
 
 mod common;
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use common::{CLIENT_SECRET, TestId};
@@ -10,6 +11,7 @@ use pacod_id::authz::bindings::{self, ChangeError, NewBinding, Protect};
 use pacod_id_authz::{Manifest, ScopeRef, Subject};
 use reqwest::Method;
 use serde_json::{Value, json};
+use tokio::sync::Semaphore;
 
 const CORE: &str = "a-secret-for-the-gateway-core-0123456789";
 const API: &str = "a-secret-for-shop-s-api-service-0123456789";
@@ -475,11 +477,17 @@ async fn followers_see_every_change_once_in_order_within_a_second() {
             seen
         })
     };
-    // Forty writers at once, each noting when its change committed.
+    // Forty writers, eight at a time, each noting when its change committed. They wait for one
+    // lock, each holding one of the instance's 16 connections: all forty at once would take every
+    // connection, and the follower's read would wait for most of their commits. The delay would
+    // then be the writers' queue, which a slow disk makes longer than a second.
+    let at_once = Arc::new(Semaphore::new(8));
     let mut writers = Vec::new();
     for p in people.clone() {
         let st = id.running.state.clone();
+        let at_once = at_once.clone();
         writers.push(tokio::spawn(async move {
+            let _turn = at_once.acquire_owned().await.unwrap();
             let mut tx = st.store.begin().await.unwrap();
             pacod_id::store::authz::lock_head(&mut tx).await.unwrap();
             let add = [NewBinding {
