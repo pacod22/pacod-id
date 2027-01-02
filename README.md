@@ -1,8 +1,14 @@
 # pacod-id
 
+[![Release](https://img.shields.io/github/v/release/pacod22/pacod-id?label=release)](https://github.com/pacod22/pacod-id/releases/latest)
+
 One place where people and machines sign in, and where it is recorded what they may do, for
 several products at once: an OpenID Connect provider for first-party applications, with accounts,
 organisations, role bindings, and a change feed that products follow to decide access locally.
+
+**Status:** the badge shows the current official release. The eight pacod products and pacod-stack are
+released together, under one version number. They are before version 1.0: settings and interfaces may still
+change between releases. New work goes on the branch `development` ([how releases work](https://github.com/pacod22/pacod-stack#releases)).
 
 The documentation and the tests use the gateway, pacod-gw (product `gw`: organisations that hold
 workspaces, and a console), and a fictional product, `shop`, whose people sign in under two brands,
